@@ -1,0 +1,14 @@
+node_modules
+.next
+.data
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets — only the example file goes to git
+.env
+.env.*
+!.env.example
+
+# local test helpers
+scripts/_*

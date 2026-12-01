@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 110" fill="none">
+  <title>booki</title>
+  <circle cx="38" cy="42" r="31" fill="#4361ee"/><circle cx="106" cy="42" r="31" fill="#4361ee"/>
+  <circle cx="47" cy="32" r="10" fill="#fff"/><circle cx="115" cy="32" r="10" fill="#fff"/>
+  <path d="M51 90q21 17 42 0" stroke="#4361ee" stroke-width="11" stroke-linecap="round"/>
+</svg>

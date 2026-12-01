@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 124" fill="none">
+  <title>booki</title>
+  <g stroke="#0f172a" stroke-width="13" stroke-linecap="round">
+    <path d="M14 10v52"/>
+    <circle cx="35" cy="62" r="21"/>
+    <path d="M214 10v72M219 63l25-23M227 57l20 25"/>
+    <path d="M270 46v36"/>
+    <path d="M116 102q19 16 38 0" stroke-width="10"/>
+  </g>
+  <circle cx="104" cy="56" r="28" fill="#0f172a"/>
+  <circle cx="166" cy="56" r="28" fill="#0f172a"/>
+  <circle cx="112" cy="47" r="8.5" fill="#fff"/>
+  <circle cx="174" cy="47" r="8.5" fill="#fff"/>
+  <circle cx="270" cy="20" r="8" fill="#0f172a"/>
+</svg>
