@@ -13,6 +13,21 @@
 
 ---
 
+## 0) `booki_login_code`: كود الدخول للنظام
+
+قالب من نوع **Authentication** (مش Utility). نص الرسالة Meta بتكتبه لحالها بكل لغة، ما في نص منكتبه إحنا.
+- **Category:** `Authentication`
+- **Languages:** `Arabic (ar)` و `Hebrew (he)`
+- **Code delivery:** Copy code (زر نسخ الكود). بالعبري نص الزر "העתקת הקוד"، وبالعربي النص الافتراضي تبع Meta.
+- **Add security recommendation:** ✅ ("لا تعطي الكود لحدا")
+- **Expiration warning:** 10 دقائق (نفس مدة الكود بالنظام)
+- **Message validity period:** 10 دقائق
+
+القالب انعمل عن طريق الـ API. إذا انحذف، بتعمله من جديد من WhatsApp Manager بنفس الإعدادات.
+لحد ما Meta توافق، الدخول بيفشل إلا إذا Twilio موصول (SMS احتياطي).
+
+---
+
 ## 1) `booki_booking`: تأكيد فور الحجز
 
 **Body (ar):**

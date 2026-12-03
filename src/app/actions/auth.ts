@@ -7,7 +7,8 @@ import { db, schema as s } from "@/db";
 import { createSession, destroySession, getMembership, getUser, isAdmin } from "@/lib/auth";
 import { checkCode, issueCode } from "@/lib/otp";
 import { checkPassword, hashPassword, passwordProblem } from "@/lib/password";
-import { sendSms, smsDevMode } from "@/lib/sms";
+import { smsDevMode } from "@/lib/sms";
+import { sendLoginCode } from "@/lib/login-code";
 import { allow } from "@/lib/ratelimit";
 import { normalizePhone } from "@/lib/phone";
 import { DICTS, fmt, isLocale } from "@/lib/i18n";
@@ -43,7 +44,7 @@ async function isMember(user: { id: string; phone: string }) {
   return !!(await getMembership(user as Parameters<typeof getMembership>[0]));
 }
 
-/** First step: does this phone log in with a password (owners/admin) or with an SMS code? */
+/** First step: does this phone log in with a password (owners/admin) or with a code (WhatsApp/SMS)? */
 export async function lookupPhone(phoneRaw: string, locale: string): Promise<{ ok: true; phone: string; method: "password" | "code" } | { ok: false; error: string }> {
   const phone = normalizePhone(String(phoneRaw));
   if (!phone) return { ok: false, error: dict(locale).invalidPhone };
@@ -72,12 +73,12 @@ export async function sendCode(phoneRaw: string, locale: string): Promise<{ ok: 
   if (!(await allow("sms", 12, 60))) return { ok: false, error: t.tooMany };
   const r = await issueCode(phone);
   if (!r.ok) return { ok: false, error: r.reason === "wait" ? fmt(t.waitResend, { s: r.waitSec ?? 30 }) : t.tooMany };
-  const sent = await sendSms(phone, fmt(t.smsCode, { code: r.code }));
+  const sent = await sendLoginCode(phone, r.code, isLocale(locale) ? locale : "ar", fmt(t.smsCode, { code: r.code }));
   if (!sent) return { ok: false, error: t.smsFailed };
   return { ok: true, phone, ...(smsDevMode() ? { devCode: r.code } : {}) };
 }
 
-/** Verifies the SMS code. `reset` = the person forgot their password and must choose a new one. */
+/** Verifies the login code. `reset` = the person forgot their password and must choose a new one. */
 export async function verifyCode(input: { phone: string; code: string; name?: string; intent?: string; next?: string; locale: string; reset?: boolean }): Promise<Verified> {
   const t = dict(input.locale);
   const phone = normalizePhone(String(input.phone));

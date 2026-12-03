@@ -42,7 +42,7 @@ export function AuthFlow({ locale, intent: intent0, next, start }: { locale: Loc
     setSentTo(r.phone); setDevCode(r.devCode); setCode(""); setLeft(RESEND); go("code");
   });
 
-  // phone → password (owners/admin) or SMS code (everyone else)
+  // phone → password (owners/admin) or a WhatsApp/SMS code (everyone else)
   const submitPhone = () => run(async () => {
     setError("");
     const r = await lookupPhone(phone, locale);
