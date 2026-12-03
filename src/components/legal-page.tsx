@@ -16,7 +16,8 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
     <div className="min-h-dvh bg-white">
       <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Link href="/"><Logo /></Link>
+          {/* plain <a>: "/" is the static landing page; a client-side <Link> to it shows 404 */}
+          <a href="/"><Logo /></a>
           <LangSwitch locale={locale} />
         </div>
       </header>

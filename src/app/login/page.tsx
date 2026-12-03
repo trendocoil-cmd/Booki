@@ -22,7 +22,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="relative lg:order-2">
         <TicketStack locale={locale} className="lg:sticky lg:top-0 lg:h-dvh" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-6">
-          <Link href="/"><Logo size={28} /></Link>
+          {/* plain <a>: "/" is the static landing page; a client-side <Link> to it shows 404 */}
+          <a href="/"><Logo size={28} /></a>
           <LangSwitch locale={locale} />
         </div>
       </div>

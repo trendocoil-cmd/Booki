@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getDict } from "@/lib/locale";
 import { btnClass, Logo } from "@/components/ui";
 
@@ -10,7 +9,8 @@ export default async function NotFound() {
         <Logo />
         <p className="text-6xl font-bold text-ink">404</p>
         <p className="text-mute">{locale === "he" ? "העמוד לא נמצא." : "الصفحة مش موجودة."}</p>
-        <Link href="/" className={btnClass("secondary")}>{locale === "he" ? "לדף הבית" : "للصفحة الرئيسية"}</Link>
+        {/* plain <a>: "/" is the static landing page; a client-side <Link> to it shows 404 */}
+        <a href="/" className={btnClass("secondary")}>{locale === "he" ? "לדף הבית" : "للصفحة الرئيسية"}</a>
       </div>
     </div>
   );

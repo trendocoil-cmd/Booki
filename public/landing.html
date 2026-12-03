@@ -74,8 +74,8 @@ header{position:sticky;top:0;z-index:30;background:rgb(255 255 255/.85);backdrop
 .menu button svg{visibility:hidden}.menu button[aria-checked=true] svg{visibility:visible}
 .menu small{font-size:12px;color:var(--faint);font-weight:400;margin-inline-start:6px}
 .signin{font-size:15px;font-weight:500;padding:8px 10px;color:var(--text)}
-@media(max-width:920px){.nav,.signin{display:none}}
-@media(max-width:440px){.end .btn{display:none}}
+@media(max-width:920px){.nav{display:none}}
+@media(max-width:440px){.end .btn{display:none}.signin{display:inline-flex;align-items:center;height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:9px;font-weight:600;color:var(--ink)}}
 /* hero */
 .hero{padding-top:clamp(48px,7vw,88px);padding-bottom:0;position:relative;background:linear-gradient(#f4f6ff,#fff 70%)}
 .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgb(67 97 238/.10) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(#000,transparent 60%);pointer-events:none}
