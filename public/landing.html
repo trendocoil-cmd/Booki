@@ -74,8 +74,9 @@ header{position:sticky;top:0;z-index:30;background:rgb(255 255 255/.85);backdrop
 .menu button svg{visibility:hidden}.menu button[aria-checked=true] svg{visibility:visible}
 .menu small{font-size:12px;color:var(--faint);font-weight:400;margin-inline-start:6px}
 .signin{font-size:15px;font-weight:500;padding:8px 10px;color:var(--text)}
+.si-ic{display:none}
 @media(max-width:920px){.nav{display:none}}
-@media(max-width:440px){.end .btn{display:none}.signin{display:inline-flex;align-items:center;height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:9px;font-weight:600;color:var(--ink)}}
+@media(max-width:440px){.end .btn{display:none}.signin{display:grid;place-items:center;width:40px;height:38px;padding:0;color:var(--ink)}.si-ic{display:block}.si-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.key,.key:active,.key[aria-expanded=true]{background:none;border:0;box-shadow:none;transform:none}}
 /* hero */
 .hero{padding-top:clamp(48px,7vw,88px);padding-bottom:0;position:relative;background:linear-gradient(#f4f6ff,#fff 70%)}
 .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgb(67 97 238/.10) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(#000,transparent 60%);pointer-events:none}
@@ -292,7 +293,7 @@ footer{border-top:1px solid var(--line);padding-block:48px 32px;font-size:14px;c
   <div class="end">
     <div class="lang"><button class="key" id="langBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Language / שפה / اللغة"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
       <div class="menu" id="langMenu" role="menu"><button role="menuitemradio" id="l-ar" aria-checked="true"><span>العربية<small>AR</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button role="menuitemradio" id="l-he" aria-checked="false"><span>עברית<small>HE</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>
-    <a class="signin" href="/login" data-t="login"></a>
+    <a class="signin" href="/login"><svg class="si-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span class="si-tx" data-t="login"></span></a>
     <a class="btn btn-pri btn-sm" href="/login?intent=business" data-t="ctaS"></a>
   </div>
 </div></header>
