@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { requireAdmin } from "@/lib/auth";
-import { addDaysStr, addMonths, isPlan } from "@/lib/plans";
+import { addDaysStr, addMonths, isPlan, TRIAL_DAYS } from "@/lib/plans";
 import { enforceStaffLimit } from "@/lib/staff-limit";
 import { todayLocal } from "@/lib/time";
 
@@ -40,7 +40,7 @@ export async function adminExtendTrial(businessId: string) {
   const b = await db.query.businesses.findFirst({ where: byId(businessId), columns: { trialEndsAt: true } });
   if (!b) return;
   const base = Math.max(Date.now(), b.trialEndsAt.getTime());
-  await db.update(s.businesses).set({ trialEndsAt: new Date(base + 30 * 864e5) }).where(byId(businessId));
+  await db.update(s.businesses).set({ trialEndsAt: new Date(base + TRIAL_DAYS * 864e5) }).where(byId(businessId));
   revalidatePath("/admin");
 }
 

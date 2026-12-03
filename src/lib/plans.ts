@@ -7,6 +7,7 @@ export const PLANS = {
 } as const;
 export type PlanKey = keyof typeof PLANS;
 export const EXTRA_STAFF_PRICE = 39;
+export const TRIAL_DAYS = 14; // free trial length for every new business
 export const GRACE_DAYS = 3; // bookings keep working this many days after the paid period ends
 
 export const isPlan = (p: string): p is PlanKey => p in PLANS;

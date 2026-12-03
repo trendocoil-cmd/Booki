@@ -10,6 +10,7 @@ import { cleanSlug, isValidSlug } from "@/lib/slug";
 import { isLocale } from "@/lib/i18n";
 import { BRAND_COLORS, isHex } from "@/lib/colors";
 import { cleanInstagram, cleanWaze } from "@/lib/social";
+import { TRIAL_DAYS } from "@/lib/plans";
 import type { FormState } from "./auth";
 
 // Sun–Thu 09:00–19:00, Fri 09:00–14:00, Sat off
@@ -35,7 +36,7 @@ export async function createBusiness(_: FormState, fd: FormData): Promise<FormSt
   if (await getBusinessOf(user.id)) redirect("/dashboard");
 
   await db.transaction(async (tx) => {
-    const [b] = await tx.insert(s.businesses).values({ ownerId: user.id, name: name || nameHe, nameHe, slug, phone, city, cityHe, locale, trialEndsAt: new Date(Date.now() + 30 * 864e5) }).returning();
+    const [b] = await tx.insert(s.businesses).values({ ownerId: user.id, name: name || nameHe, nameHe, slug, phone, city, cityHe, locale, trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 864e5) }).returning();
     const [m] = await tx.insert(s.staff).values({ businessId: b.id, name: user.name, phone: user.phone, color: "sky" }).returning();
     await tx.insert(s.workingHours).values(DEFAULT_HOURS.map((h) => ({ ...h, staffId: m.id })));
   });

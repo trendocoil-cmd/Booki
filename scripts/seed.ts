@@ -1,6 +1,7 @@
 // Demo data. Owner login: 0500000000 (also platform admin in dev) · customer: 0521111111 · booking page: /salon-ahmad
 import { eq } from "drizzle-orm";
 import * as s from "../src/db/schema";
+import { TRIAL_DAYS } from "../src/lib/plans";
 
 async function main() {
   const url = process.env.DATABASE_URL;
@@ -21,7 +22,7 @@ async function main() {
   await db.insert(s.users).values({ phone: "0521111111", name: "محمد عودة" });
   const [biz] = await db.insert(s.businesses).values({
     ownerId: user.id, name: "صالون أحمد", nameHe: "מספרת אחמד", slug: "salon-ahmad", phone: "0501234567", city: "الناصرة", cityHe: "נצרת", address: "شارع بولس السادس 120", addressHe: "רחוב פאולוס השישי 120",
-    about: "حلاقة رجالي وعناية باللحية. أهلاً وسهلاً فيكم!", aboutHe: "תספורת גברים וטיפוח זקן. ברוכים הבאים!", color: "#0f766e", coverColor: "#0f3d3e", instagram: "salon.ahmad", plan: "pro", trialEndsAt: new Date(Date.now() + 30 * 864e5),
+    about: "حلاقة رجالي وعناية باللحية. أهلاً وسهلاً فيكم!", aboutHe: "תספורת גברים וטיפוח זקן. ברוכים הבאים!", color: "#0f766e", coverColor: "#0f3d3e", instagram: "salon.ahmad", plan: "pro", trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 864e5),
   }).returning();
 
   const hours = [0, 1, 2, 3, 4].map((weekday) => ({ weekday, startMin: 540, endMin: 1140 })).concat([{ weekday: 5, startMin: 540, endMin: 840 }]);
