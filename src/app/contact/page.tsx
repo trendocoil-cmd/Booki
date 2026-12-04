@@ -32,7 +32,7 @@ export default async function Contact() {
               </a>
             ))}
           </div>
-          <p className="text-sm text-mute">{SITE.legalName} · {SITE.address}</p>
+          <p className="text-sm text-mute">{[SITE.legalName, SITE.address].filter(Boolean).join(" · ")}</p>
         </div>
         <ContactForm locale={locale} />
       </main>

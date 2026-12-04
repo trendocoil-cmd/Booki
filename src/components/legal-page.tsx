@@ -7,7 +7,14 @@ import type { LegalDoc } from "@/lib/legal";
 import { LangSwitch } from "./lang-switch";
 import { Logo } from "./ui";
 
-const fill = (s: string) => s.replace(/\{(legal|id|address|email|phone|court)\}/g, (_, k) =>
+// Fragments dropped when the optional company id / address are not set.
+const OPTIONAL = [
+  [/\s*\((?:رقم )?\{id\}\)/g, () => !SITE.companyId],
+  [/[،,]\s*(?:العنوان|כתובת):\s*\{address\}/g, () => !SITE.address],
+  [/ · \{address\}/g, () => !SITE.address],
+] as const;
+
+const fill = (s: string) => OPTIONAL.reduce((acc, [re, skip]) => (skip() ? acc.replace(re, "") : acc), s).replace(/\{(legal|id|address|email|phone|court)\}/g, (_, k) =>
   ({ legal: SITE.legalName, id: SITE.companyId, address: SITE.address, email: SITE.email, phone: SITE.phone, court: SITE.courtCity } as Record<string, string>)[k]);
 
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
