@@ -1,4 +1,5 @@
 import { todayLocal } from "./time";
+import { SITE } from "./site";
 
 export const PLANS = {
   basic: { price: 149, staff: 1 },
@@ -59,7 +60,7 @@ export function addMonths(date: string, n: number) {
 export { addDaysStr };
 
 /** Where owners reach the platform owner to renew or upgrade (WhatsApp). */
-export const SUPPORT_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE || "0500000000";
+export const SUPPORT_PHONE = SITE.phone;
 
 /** WhatsApp messages included per calendar month (as on the pricing page). */
 export const MESSAGE_QUOTA: Record<PlanKey, number> = { basic: 400, pro: 1200, business: 3000 };
