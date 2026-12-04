@@ -8,7 +8,7 @@ import { appOrigin } from "./origin";
 import { DICTS, fmt, isLocale, type Locale } from "./i18n";
 import { addDays, formatDate, hhmm, nowMinutesLocal, todayLocal } from "./time";
 import { bizName, svcName } from "./names";
-import { acceptsBookings } from "./plans";
+import { acceptsBookings, hasProFeatures } from "./plans";
 
 /** Customers may cancel through their link until this long before the appointment. */
 export const CANCEL_CUTOFF_MIN = 120;
@@ -131,7 +131,8 @@ export async function runScheduled() {
 
   for (const r of firsts.values()) {
     const b = businesses.get(r.businessId);
-    if (!b || !acceptsBookings(b)) continue;
+    // reminders and auto-release are Pro/Business features (and on during the free trial)
+    if (!b || !acceptsBookings(b) || !hasProFeatures(b)) continue;
     const left = minutesUntil(r.date, r.startMin);
     if (left <= 0) continue;
 

@@ -7,7 +7,7 @@ import { addDays, isValidDate, todayLocal } from "@/lib/time";
 import { DICTS, isLocale } from "@/lib/i18n";
 import { upsertClient } from "@/lib/clients";
 import { getUser } from "@/lib/auth";
-import { acceptsBookings } from "@/lib/plans";
+import { acceptsBookings, hasProFeatures } from "@/lib/plans";
 import { closeWaitlistFor } from "@/lib/waitlist";
 import { isPart, type Part } from "@/lib/parts";
 import { allow } from "@/lib/ratelimit";
@@ -17,7 +17,7 @@ import { newToken, sendBookingConfirmation } from "@/lib/notify";
 const MAX_UPCOMING = 3;
 
 const publicBusiness = async (slug: string) => {
-  const b = await db.query.businesses.findFirst({ where: eq(s.businesses.slug, String(slug)), columns: { id: true, status: true, trialEndsAt: true, paidUntil: true } });
+  const b = await db.query.businesses.findFirst({ where: eq(s.businesses.slug, String(slug)), columns: { id: true, status: true, trialEndsAt: true, paidUntil: true, plan: true } });
   return b && acceptsBookings(b) ? b : null;
 };
 const ids = (x: unknown) => (Array.isArray(x) ? x.map(String).slice(0, 5) : []);
@@ -134,6 +134,7 @@ export async function joinWaitlist(input: { slug: string; locale: string; servic
   const t = DICTS[isLocale(input.locale) ? input.locale : "ar"];
   const b = await publicBusiness(input.slug);
   if (!b) return { ok: false, error: t.closedPage };
+  if (!hasProFeatures(b)) return { ok: false, error: t.closedPage }; // waiting list: Pro/Business only
   const user = await getUser();
   const name = String(user?.name ?? input.name ?? "").trim().slice(0, 80);
   const phone = user?.phone ?? normalizePhone(String(input.phone ?? ""));

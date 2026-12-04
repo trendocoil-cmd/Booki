@@ -8,6 +8,7 @@ import { DICTS, fmt, isLocale } from "./i18n";
 import { formatDate, hhmm, todayLocal } from "./time";
 import { inPart, isPart } from "./parts";
 import { bizName } from "./names";
+import { hasProFeatures } from "./plans";
 
 const RENOTIFY_MIN = 30; // don't message the same person again within this window
 
@@ -19,10 +20,10 @@ const RENOTIFY_MIN = 30; // don't message the same person again within this wind
 export async function notifyWaitlist(businessId: string, date: string) {
   if (date < todayLocal()) return 0;
   const [biz, entries] = await Promise.all([
-    db.query.businesses.findFirst({ where: eq(s.businesses.id, businessId), columns: { name: true, nameHe: true, slug: true, locale: true } }),
+    db.query.businesses.findFirst({ where: eq(s.businesses.id, businessId), columns: { name: true, nameHe: true, slug: true, locale: true, plan: true, trialEndsAt: true, paidUntil: true } }),
     db.query.waitlist.findMany({ where: and(eq(s.waitlist.businessId, businessId), eq(s.waitlist.date, date), eq(s.waitlist.status, "waiting")) }),
   ]);
-  if (!biz || !entries.length) return 0;
+  if (!biz || !entries.length || !hasProFeatures(biz)) return 0; // the waiting list is a Pro/Business feature
   const origin = await appOrigin();
   let sent = 0;
 

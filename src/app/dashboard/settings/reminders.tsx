@@ -7,7 +7,7 @@ import { Alert, btnClass, Card } from "@/components/ui";
 
 type V = { notifyOnBook: boolean; remindHours: number; autoRelease: boolean; releaseHours: number };
 
-export function RemindersCard({ locale, initial, used, quota, testMode }: { locale: Locale; initial: V; used: number; quota: number; testMode: boolean }) {
+export function RemindersCard({ locale, initial, used, quota, testMode, pro, upgradeUrl }: { locale: Locale; initial: V; used: number; quota: number; testMode: boolean; pro: boolean; upgradeUrl: string }) {
   const t = DICTS[locale];
   const [v, setV] = useState(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -33,14 +33,21 @@ export function RemindersCard({ locale, initial, used, quota, testMode }: { loca
 
         <Toggle on={v.notifyOnBook} onChange={(x) => set("notifyOnBook", x)} title={t.remOnBook} hint={t.remOnBookHint} />
 
-        <label className="flex flex-wrap items-center justify-between gap-3">
+        {!pro && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-4">
+            <div className="grid gap-0.5"><b className="text-[15px] text-ink">{t.remProTitle}</b><p className="text-sm text-body">{t.remProHint}</p></div>
+            <a href={upgradeUrl} target="_blank" rel="noopener noreferrer" className={btnClass("primary", "sm")}>{t.remProCta}</a>
+          </div>
+        )}
+
+        {pro && <label className="flex flex-wrap items-center justify-between gap-3">
           <b className="text-[15px] text-ink">{t.remWhen}</b>
           <select className={select} value={v.remindHours} onChange={(e) => { const h = Number(e.target.value); setV((o) => ({ ...o, remindHours: h, autoRelease: h > 0 && o.autoRelease, releaseHours: o.releaseHours < h ? o.releaseHours : ([1, 2, 3, 6, 12].filter((x) => x < h).pop() ?? 1) })); setMsg(null); }}>
             {remindOpts.map(([h, l]) => <option key={h} value={h}>{l}</option>)}
           </select>
-        </label>
+        </label>}
 
-        {v.remindHours > 0 && (
+        {pro && v.remindHours > 0 && (
           <div className="grid gap-3 rounded-2xl bg-soft p-4">
             <Toggle on={v.autoRelease} onChange={(x) => set("autoRelease", x)} title={t.remRelease} hint={fmt(t.remReleaseHint, { n: v.releaseHours })} />
             {v.autoRelease && (

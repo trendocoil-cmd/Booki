@@ -44,6 +44,14 @@ export function subscription(b: { trialEndsAt: Date; paidUntil: string | null })
   return { kind: "expired", since: ended };
 }
 
+/**
+ * Appointment reminders (with auto-release of unconfirmed visits) and the waiting list:
+ * Pro and Business plans only, and every business during its free trial.
+ */
+export function hasProFeatures(b: { plan: string; trialEndsAt: Date; paidUntil: string | null }) {
+  return b.plan !== "basic" || subscription(b).kind === "trial";
+}
+
 /** Can customers book this business right now? */
 export function acceptsBookings(b: { status: string; trialEndsAt: Date; paidUntil: string | null }) {
   return b.status === "active" && subscription(b).kind !== "expired";

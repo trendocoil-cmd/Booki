@@ -11,6 +11,7 @@ import { isLocale } from "@/lib/i18n";
 import { BRAND_COLORS, isHex } from "@/lib/colors";
 import { cleanInstagram, cleanWaze } from "@/lib/social";
 import { insertBusiness } from "@/lib/new-business";
+import { hasProFeatures } from "@/lib/plans";
 import type { FormState } from "./auth";
 
 const slugTaken = async (slug: string) => !!(await db.query.businesses.findFirst({ where: eq(s.businesses.slug, slug), columns: { id: true } }));
@@ -86,7 +87,9 @@ export async function saveReminders(input: { notifyOnBook: boolean; remindHours:
   const releaseHours = [1, 2, 3, 6, 12].includes(Number(input.releaseHours)) ? Number(input.releaseHours) : 3;
   const autoRelease = !!input.autoRelease && remindHours > 0;
   if (autoRelease && releaseHours >= remindHours) return { ok: false, error: t.remBadRelease };
-  await db.update(s.businesses).set({ notifyOnBook: !!input.notifyOnBook, remindHours, autoRelease, releaseHours }).where(eq(s.businesses.id, business.id));
+  // reminders / auto-release are Pro/Business features: on Basic only the booking message can change
+  const extra = hasProFeatures(business) ? { remindHours, autoRelease, releaseHours } : {};
+  await db.update(s.businesses).set({ notifyOnBook: !!input.notifyOnBook, ...extra }).where(eq(s.businesses.id, business.id));
   revalidatePath("/dashboard/settings");
   return { ok: true };
 }

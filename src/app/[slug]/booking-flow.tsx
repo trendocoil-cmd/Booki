@@ -21,8 +21,8 @@ type Staff = { id: string; name: string; color: string; weekdays: number[] };
 const DAYS = 21;
 type Step = "what" | "who" | "when" | "details";
 
-export function BookingFlow({ locale, biz, services, staff, today, user, status, closed = false, prefill = null }: {
-  locale: Locale; biz: Biz; services: Service[]; staff: Staff[]; today: string; user: { name: string; phone: string } | null; status: { open: boolean; text: string }; closed?: boolean;
+export function BookingFlow({ locale, biz, services, staff, today, user, status, closed = false, waitlist = false, prefill = null }: {
+  locale: Locale; biz: Biz; services: Service[]; staff: Staff[]; today: string; user: { name: string; phone: string } | null; status: { open: boolean; text: string }; closed?: boolean; waitlist?: boolean;
   prefill?: { date: string; time: number; services: string[]; staffId: string | null } | null;
 }) {
   const t = DICTS[locale];
@@ -250,7 +250,7 @@ export function BookingFlow({ locale, biz, services, staff, today, user, status,
                     <div className="flex flex-wrap gap-2">{Array.from({ length: 10 }, (_, i) => <span key={i} className="h-11 w-[84px] animate-pulse rounded-full bg-[var(--color-paper-2)]" />)}</div>
                   ) : times.length === 0 ? (
                     <div className="grid gap-3"><Placeholder>{t.wlFull}</Placeholder>
-                      <WaitlistBox locale={locale} slug={biz.slug} picked={picked} staffId={staffId} date={date} user={user} open />
+                      {waitlist && <WaitlistBox locale={locale} slug={biz.slug} picked={picked} staffId={staffId} date={date} user={user} open />}
                     </div>
                   ) : (
                     <div className="grid gap-5">
@@ -270,7 +270,7 @@ export function BookingFlow({ locale, biz, services, staff, today, user, status,
                           </div>
                         );
                       })}
-                      {wlOpen ? <WaitlistBox locale={locale} slug={biz.slug} picked={picked} staffId={staffId} date={date} user={user} open />
+                      {!waitlist ? null : wlOpen ? <WaitlistBox locale={locale} slug={biz.slug} picked={picked} staffId={staffId} date={date} user={user} open />
                         : <button type="button" onClick={() => setWlOpen(true)} className="justify-self-start text-sm font-semibold text-brand hover:underline">{t.wlCta}</button>}
                     </div>
                   )}

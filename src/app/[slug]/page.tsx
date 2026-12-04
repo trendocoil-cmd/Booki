@@ -8,7 +8,7 @@ import { DICTS, fmt, isLocale } from "@/lib/i18n";
 import { addDays, formatDate, hhmm, nowMinutesLocal, todayLocal } from "@/lib/time";
 import { openState } from "@/lib/open";
 import { svcName } from "@/lib/names";
-import { acceptsBookings } from "@/lib/plans";
+import { acceptsBookings, hasProFeatures } from "@/lib/plans";
 import { isValidSlug } from "@/lib/slug";
 import { BookingFlow } from "./booking-flow";
 import { withinLimit } from "@/lib/staff-limit";
@@ -56,6 +56,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
       today={today}
       status={status}
       closed={closed}
+      waitlist={hasProFeatures(b)}
       prefill={prefill}
       user={user ? { name: user.name, phone: user.phone } : null}
     />
