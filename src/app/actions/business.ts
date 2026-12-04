@@ -10,11 +10,8 @@ import { cleanSlug, isValidSlug } from "@/lib/slug";
 import { isLocale } from "@/lib/i18n";
 import { BRAND_COLORS, isHex } from "@/lib/colors";
 import { cleanInstagram, cleanWaze } from "@/lib/social";
-import { TRIAL_DAYS } from "@/lib/plans";
+import { insertBusiness } from "@/lib/new-business";
 import type { FormState } from "./auth";
-
-// Sun–Thu 09:00–19:00, Fri 09:00–14:00, Sat off
-const DEFAULT_HOURS = [0, 1, 2, 3, 4].map((weekday) => ({ weekday, startMin: 540, endMin: 1140 })).concat([{ weekday: 5, startMin: 540, endMin: 840 }]);
 
 const slugTaken = async (slug: string) => !!(await db.query.businesses.findFirst({ where: eq(s.businesses.slug, slug), columns: { id: true } }));
 
@@ -35,11 +32,7 @@ export async function createBusiness(_: FormState, fd: FormData): Promise<FormSt
   if (await slugTaken(slug)) return { error: t.slugTaken, fields };
   if (await getBusinessOf(user.id)) redirect("/dashboard");
 
-  await db.transaction(async (tx) => {
-    const [b] = await tx.insert(s.businesses).values({ ownerId: user.id, name: name || nameHe, nameHe, slug, phone, city, cityHe, locale, trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 864e5) }).returning();
-    const [m] = await tx.insert(s.staff).values({ businessId: b.id, name: user.name, phone: user.phone, color: "sky" }).returning();
-    await tx.insert(s.workingHours).values(DEFAULT_HOURS.map((h) => ({ ...h, staffId: m.id })));
-  });
+  await insertBusiness(user, { name, nameHe, slug, phone, city, cityHe, locale });
   redirect("/dashboard");
 }
 

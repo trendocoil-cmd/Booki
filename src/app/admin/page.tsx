@@ -6,12 +6,12 @@ import { getDict } from "@/lib/locale";
 import { fmt } from "@/lib/i18n";
 import { addDays, formatDate, todayLocal } from "@/lib/time";
 import { waLink } from "@/lib/phone";
-import { monthlyPrice, staffLimit, subscription } from "@/lib/plans";
+import { monthlyPrice, staffLimit, subscription, TRIAL_DAYS } from "@/lib/plans";
 import { Logo } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { LangSwitch } from "@/components/lang-switch";
 import { BizAvatar } from "@/components/dash-nav";
-import { AdminActions, AdminSearch, ContactToggle, PlanCell } from "./client";
+import { AddBusiness, AdminActions, AdminSearch, ContactToggle, PlanCell } from "./client";
 import { bizName } from "@/lib/names";
 import { SecurityCard } from "@/app/dashboard/settings/security";
 
@@ -102,7 +102,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
             <h2 className="text-lg font-semibold">{t.admBusinesses} <span className="text-mute">({list.length})</span></h2>
-            <AdminSearch placeholder={t.admSearch} defaultValue={q} />
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+              <AdminSearch placeholder={t.admSearch} defaultValue={q} />
+              <AddBusiness locale={locale} trialDays={TRIAL_DAYS} />
+            </div>
           </div>
           {list.length === 0 ? <p className="px-5 py-12 text-center text-mute">{t.admEmpty}</p> : (<>
             {/* phones: one card per business */}

@@ -6,6 +6,12 @@ import { requireAdmin } from "@/lib/auth";
 import { addDaysStr, addMonths, isPlan, TRIAL_DAYS } from "@/lib/plans";
 import { enforceStaffLimit } from "@/lib/staff-limit";
 import { todayLocal } from "@/lib/time";
+import { getBusinessOf } from "@/lib/auth";
+import { getDict } from "@/lib/locale";
+import { isLocale } from "@/lib/i18n";
+import { normalizePhone } from "@/lib/phone";
+import { cleanSlug, isValidSlug } from "@/lib/slug";
+import { insertBusiness } from "@/lib/new-business";
 
 const byId = (id: string) => eq(s.businesses.id, String(id));
 
@@ -67,4 +73,36 @@ export async function adminToggleContact(id: string) {
   const m = await db.query.contactMessages.findFirst({ where: eq(s.contactMessages.id, String(id)), columns: { handled: true } });
   if (m) await db.update(s.contactMessages).set({ handled: !m.handled }).where(eq(s.contactMessages.id, String(id)));
   revalidatePath("/admin");
+}
+
+/**
+ * Opens a business for someone else. The owner then signs in at /login with their phone
+ * (WhatsApp code, then they choose a password) and finds the business ready.
+ */
+export async function adminCreateBusiness(input: {
+  ownerName: string; ownerPhone: string; name: string; nameHe: string; slug: string; phone: string; city: string; cityHe: string; locale: string;
+}): Promise<{ ok: true; slug: string } | { ok: false; error: string; field?: string }> {
+  await requireAdmin();
+  const { t } = await getDict();
+  const str = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+  const ownerName = str(input.ownerName, 80);
+  const name = str(input.name, 80), nameHe = str(input.nameHe, 80);
+  const slug = cleanSlug(String(input.slug ?? ""));
+  const ownerPhone = normalizePhone(String(input.ownerPhone ?? ""));
+  const phone = input.phone?.trim() ? normalizePhone(input.phone) : ownerPhone;
+  const locale = isLocale(input.locale) ? input.locale : "ar";
+  if (!ownerName) return { ok: false, error: t.required, field: "ownerName" };
+  if (!ownerPhone) return { ok: false, error: t.invalidPhone, field: "ownerPhone" };
+  if (!name && !nameHe) return { ok: false, error: t.required, field: "name" };
+  if (!isValidSlug(slug)) return { ok: false, error: t.slugInvalid, field: "slug" };
+  if (!phone) return { ok: false, error: t.invalidPhone, field: "phone" };
+  if (await db.query.businesses.findFirst({ where: eq(s.businesses.slug, slug), columns: { id: true } })) return { ok: false, error: t.slugTaken, field: "slug" };
+
+  let owner = await db.query.users.findFirst({ where: eq(s.users.phone, ownerPhone) });
+  if (owner && (await getBusinessOf(owner.id))) return { ok: false, error: t.admOwnerHasBiz, field: "ownerPhone" };
+  if (!owner) [owner] = await db.insert(s.users).values({ phone: ownerPhone, name: ownerName, locale }).returning();
+
+  await insertBusiness(owner, { name, nameHe, slug, phone, city: str(input.city, 60), cityHe: str(input.cityHe, 60), locale });
+  revalidatePath("/admin");
+  return { ok: true, slug };
 }

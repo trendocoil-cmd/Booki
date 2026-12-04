@@ -1,11 +1,11 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { adminExtendTrial, adminRecordPayment, adminSetExtraStaff, adminSetPlan, adminToggleContact, adminToggleStatus } from "@/app/actions/admin";
-import { DICTS, type Locale } from "@/lib/i18n";
+import { adminCreateBusiness, adminExtendTrial, adminRecordPayment, adminSetExtraStaff, adminSetPlan, adminToggleContact, adminToggleStatus } from "@/app/actions/admin";
+import { DICTS, fmt, type Locale } from "@/lib/i18n";
 import { Icon } from "@/components/icons";
 import { Dialog } from "@/components/dialog";
-import { Button, Field, Input, Select } from "@/components/ui";
+import { Alert, Button, Field, Input, Select } from "@/components/ui";
 
 export function AdminSearch({ placeholder, defaultValue }: { placeholder: string; defaultValue: string }) {
   const router = useRouter();
@@ -81,5 +81,57 @@ export function ContactToggle({ id, handled, label }: { id: string; handled: boo
     <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-mute">
       <input type="checkbox" checked={handled} disabled={pending} onChange={() => start(() => adminToggleContact(id))} className="size-4 accent-[var(--color-brand)]" />{label}
     </label>
+  );
+}
+
+const EMPTY_BIZ = { ownerName: "", ownerPhone: "", name: "", nameHe: "", slug: "", phone: "", city: "", cityHe: "", locale: "ar" };
+
+/** "Add business": opens a business on a free trial for an owner, who then signs in with their own phone. */
+export function AddBusiness({ locale, trialDays }: { locale: Locale; trialDays: number }) {
+  const t = DICTS[locale];
+  const [pending, start] = useTransition();
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState(EMPTY_BIZ);
+  const [error, setError] = useState<{ msg: string; field?: string } | null>(null);
+  const [done, setDone] = useState(false);
+  const set = (k: keyof typeof EMPTY_BIZ) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: k === "slug" ? e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") : e.target.value }));
+  const err = (k: string) => (error?.field === k ? error.msg : undefined);
+  const reset = () => { setF(EMPTY_BIZ); setError(null); setDone(false); };
+  return (
+    <>
+      <Button size="sm" onClick={() => { reset(); setOpen(true); }}><Icon name="plus" size={16} />{t.admAddBiz}</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title={t.admAddBiz} closeLabel={t.close}>
+        {done ? (
+          <div className="grid gap-4 text-start">
+            <Alert tone="info">{fmt(t.admBizAdded, { n: trialDays })}</Alert>
+            <div className="flex justify-end gap-2"><Button variant="secondary" onClick={reset}>{t.admAddBiz}</Button><Button onClick={() => setOpen(false)}>{t.close}</Button></div>
+          </div>
+        ) : (
+          <form noValidate onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await adminCreateBusiness(f); if (r.ok) setDone(true); else setError({ msg: r.error, field: r.field }); }); }} className="grid gap-4 text-start">
+            {error && !error.field && <Alert>{error.msg}</Alert>}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t.admOwnerName} htmlFor="ab-on" error={err("ownerName")}><Input id="ab-on" value={f.ownerName} onChange={set("ownerName")} /></Field>
+              <Field label={t.admOwnerPhone} htmlFor="ab-op" hint={t.admOwnerPhoneHint} error={err("ownerPhone")}><Input id="ab-op" type="tel" dir="ltr" inputMode="tel" placeholder="050-000-0000" value={f.ownerPhone} onChange={set("ownerPhone")} /></Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t.bizNameAr} htmlFor="ab-n" error={err("name")}><Input id="ab-n" lang="ar" value={f.name} onChange={set("name")} /></Field>
+              <Field label={t.bizNameHe} htmlFor="ab-nh"><Input id="ab-nh" lang="he" value={f.nameHe} onChange={set("nameHe")} /></Field>
+            </div>
+            <Field label={t.slugLabel} htmlFor="ab-s" hint={t.slugHint} error={err("slug")}>
+              <Input id="ab-s" dir="ltr" placeholder="salon-ahmad" autoCapitalize="none" spellCheck={false} value={f.slug} onChange={set("slug")} />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t.phone} htmlFor="ab-p" hint={t.admBizPhoneHint} error={err("phone")}><Input id="ab-p" type="tel" dir="ltr" inputMode="tel" value={f.phone} onChange={set("phone")} /></Field>
+              <Field label={t.admBizLang} htmlFor="ab-l"><Select id="ab-l" value={f.locale} onChange={set("locale")}><option value="ar">العربية</option><option value="he">עברית</option></Select></Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t.cityAr} htmlFor="ab-c"><Input id="ab-c" lang="ar" value={f.city} onChange={set("city")} /></Field>
+              <Field label={t.cityHe} htmlFor="ab-ch"><Input id="ab-ch" lang="he" value={f.cityHe} onChange={set("cityHe")} /></Field>
+            </div>
+            <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setOpen(false)}>{t.cancel}</Button><Button type="submit" disabled={pending}>{t.admAddBiz}</Button></div>
+          </form>
+        )}
+      </Dialog>
+    </>
   );
 }
