@@ -10,7 +10,7 @@ import { Alert, Button, Field, Input, Select } from "@/components/ui";
 export function AdminSearch({ placeholder, defaultValue }: { placeholder: string; defaultValue: string }) {
   const router = useRouter();
   return (
-    <form onSubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get("q"); router.push(`/admin${q ? `?q=${encodeURIComponent(String(q))}` : ""}`); }} className="relative w-full max-w-xs">
+    <form onSubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get("q"); router.push(`/admin${q ? `?q=${encodeURIComponent(String(q))}` : ""}`); }} className="relative w-full min-w-0 sm:w-72">
       <Icon name="search" size={17} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-faint" />
       <input name="q" defaultValue={defaultValue} placeholder={placeholder} aria-label={placeholder}
         className="h-10 w-full rounded-lg border border-line-strong bg-white ps-9 pe-3 text-sm outline-none placeholder:text-faint focus:border-brand focus:ring-4 focus:ring-brand-100" />
@@ -99,7 +99,7 @@ export function AddBusiness({ locale, trialDays }: { locale: Locale; trialDays: 
   const reset = () => { setF(EMPTY_BIZ); setError(null); setDone(false); };
   return (
     <>
-      <Button size="sm" onClick={() => { reset(); setOpen(true); }}><Icon name="plus" size={16} />{t.admAddBiz}</Button>
+      <Button size="sm" className="h-10 shrink-0 gap-1.5 whitespace-nowrap" onClick={() => { reset(); setOpen(true); }}><Icon name="plus" size={16} />{t.admAddBiz}</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={t.admAddBiz} closeLabel={t.close}>
         {done ? (
           <div className="grid gap-4 text-start">
@@ -107,28 +107,37 @@ export function AddBusiness({ locale, trialDays }: { locale: Locale; trialDays: 
             <div className="flex justify-end gap-2"><Button variant="secondary" onClick={reset}>{t.admAddBiz}</Button><Button onClick={() => setOpen(false)}>{t.close}</Button></div>
           </div>
         ) : (
-          <form noValidate onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await adminCreateBusiness(f); if (r.ok) setDone(true); else setError({ msg: r.error, field: r.field }); }); }} className="grid gap-4 text-start">
+          <form noValidate onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await adminCreateBusiness(f); if (r.ok) setDone(true); else setError({ msg: r.error, field: r.field }); }); }} className="grid gap-5 text-start">
             {error && !error.field && <Alert>{error.msg}</Alert>}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.admOwnerName} htmlFor="ab-on" error={err("ownerName")}><Input id="ab-on" value={f.ownerName} onChange={set("ownerName")} /></Field>
-              <Field label={t.admOwnerPhone} htmlFor="ab-op" hint={t.admOwnerPhoneHint} error={err("ownerPhone")}><Input id="ab-op" type="tel" dir="ltr" inputMode="tel" placeholder="050-000-0000" value={f.ownerPhone} onChange={set("ownerPhone")} /></Field>
+            <div className="grid gap-3">
+              <div className="grid gap-0.5"><h3 className="text-sm font-semibold text-ink">{t.admOwnerSec}</h3><p className="text-xs text-mute">{t.admOwnerPhoneHint}</p></div>
+              <div className="grid items-start gap-3 sm:grid-cols-2">
+                <Field label={t.admOwnerName} htmlFor="ab-on" error={err("ownerName")}><Input id="ab-on" value={f.ownerName} onChange={set("ownerName")} /></Field>
+                <Field label={t.admOwnerPhone} htmlFor="ab-op" error={err("ownerPhone")}><Input id="ab-op" type="tel" dir="ltr" inputMode="tel" placeholder="050-000-0000" value={f.ownerPhone} onChange={set("ownerPhone")} /></Field>
+              </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.bizNameAr} htmlFor="ab-n" error={err("name")}><Input id="ab-n" lang="ar" value={f.name} onChange={set("name")} /></Field>
-              <Field label={t.bizNameHe} htmlFor="ab-nh"><Input id="ab-nh" lang="he" value={f.nameHe} onChange={set("nameHe")} /></Field>
+            <div className="grid gap-3 border-t border-line pt-5">
+              <h3 className="text-sm font-semibold text-ink">{t.admBizSec}</h3>
+              <div className="grid items-start gap-3 sm:grid-cols-2">
+                <Field label={t.bizNameAr} htmlFor="ab-n" error={err("name")}><Input id="ab-n" lang="ar" placeholder="صالون أحمد" value={f.name} onChange={set("name")} /></Field>
+                <Field label={t.bizNameHe} htmlFor="ab-nh"><Input id="ab-nh" lang="he" placeholder="מספרת אחמד" value={f.nameHe} onChange={set("nameHe")} /></Field>
+              </div>
+              <Field label={t.slugLabel} htmlFor="ab-s" error={err("slug")}>
+                <div dir="ltr" className="flex h-11 items-stretch overflow-hidden rounded-lg border border-line-strong bg-white shadow-xs focus-within:border-brand focus-within:ring-4 focus-within:ring-brand-100">
+                  <span className="grid place-items-center border-e border-line bg-soft px-3 text-sm text-mute">booki.co.il/</span>
+                  <input id="ab-s" value={f.slug} onChange={set("slug")} placeholder="salon-ahmad" autoCapitalize="none" spellCheck={false} className="min-w-0 flex-1 px-3 text-base text-ink outline-none placeholder:text-faint" />
+                </div>
+              </Field>
+              <div className="grid items-start gap-3 sm:grid-cols-2">
+                <Field label={t.phone} htmlFor="ab-p" error={err("phone")}><Input id="ab-p" type="tel" dir={f.phone ? "ltr" : undefined} inputMode="tel" placeholder={t.admBizPhoneHint} value={f.phone} onChange={set("phone")} /></Field>
+                <Field label={t.admBizLang} htmlFor="ab-l"><Select id="ab-l" value={f.locale} onChange={set("locale")}><option value="ar">العربية</option><option value="he">עברית</option></Select></Field>
+              </div>
+              <div className="grid items-start gap-3 sm:grid-cols-2">
+                <Field label={t.cityAr} htmlFor="ab-c"><Input id="ab-c" lang="ar" placeholder="الناصرة" value={f.city} onChange={set("city")} /></Field>
+                <Field label={t.cityHe} htmlFor="ab-ch"><Input id="ab-ch" lang="he" placeholder="נצרת" value={f.cityHe} onChange={set("cityHe")} /></Field>
+              </div>
             </div>
-            <Field label={t.slugLabel} htmlFor="ab-s" hint={t.slugHint} error={err("slug")}>
-              <Input id="ab-s" dir="ltr" placeholder="salon-ahmad" autoCapitalize="none" spellCheck={false} value={f.slug} onChange={set("slug")} />
-            </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.phone} htmlFor="ab-p" hint={t.admBizPhoneHint} error={err("phone")}><Input id="ab-p" type="tel" dir="ltr" inputMode="tel" value={f.phone} onChange={set("phone")} /></Field>
-              <Field label={t.admBizLang} htmlFor="ab-l"><Select id="ab-l" value={f.locale} onChange={set("locale")}><option value="ar">العربية</option><option value="he">עברית</option></Select></Field>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.cityAr} htmlFor="ab-c"><Input id="ab-c" lang="ar" value={f.city} onChange={set("city")} /></Field>
-              <Field label={t.cityHe} htmlFor="ab-ch"><Input id="ab-ch" lang="he" value={f.cityHe} onChange={set("cityHe")} /></Field>
-            </div>
-            <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setOpen(false)}>{t.cancel}</Button><Button type="submit" disabled={pending}>{t.admAddBiz}</Button></div>
+            <div className="flex justify-end gap-2 border-t border-line pt-4"><Button type="button" variant="secondary" onClick={() => setOpen(false)}>{t.cancel}</Button><Button type="submit" disabled={pending}>{pending ? "…" : t.admAddBiz}</Button></div>
           </form>
         )}
       </Dialog>

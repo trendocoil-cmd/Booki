@@ -102,7 +102,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
             <h2 className="text-lg font-semibold">{t.admBusinesses} <span className="text-mute">({list.length})</span></h2>
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
               <AdminSearch placeholder={t.admSearch} defaultValue={q} />
               <AddBusiness locale={locale} trialDays={TRIAL_DAYS} />
             </div>
