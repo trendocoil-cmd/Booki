@@ -9,6 +9,5 @@ export const SITE = {
   address: process.env.NEXT_PUBLIC_ADDRESS || "", // optional: left out of the pages when empty
   email: process.env.NEXT_PUBLIC_EMAIL || "‹الإيميل›",
   phone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || "0547267713",
-  courtCity: process.env.NEXT_PUBLIC_COURT_CITY || "‹المدينة›",
   updated: "2026-11-30",
 };

@@ -14,8 +14,8 @@ const OPTIONAL = [
   [/ · \{address\}/g, () => !SITE.address],
 ] as const;
 
-const fill = (s: string) => OPTIONAL.reduce((acc, [re, skip]) => (skip() ? acc.replace(re, "") : acc), s).replace(/\{(legal|id|address|email|phone|court)\}/g, (_, k) =>
-  ({ legal: SITE.legalName, id: SITE.companyId, address: SITE.address, email: SITE.email, phone: SITE.phone, court: SITE.courtCity } as Record<string, string>)[k]);
+const fill = (s: string) => OPTIONAL.reduce((acc, [re, skip]) => (skip() ? acc.replace(re, "") : acc), s).replace(/\{(legal|id|address|email|phone)\}/g, (_, k) =>
+  ({ legal: SITE.legalName, id: SITE.companyId, address: SITE.address, email: SITE.email, phone: SITE.phone } as Record<string, string>)[k]);
 
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   const t = DICTS[locale];
